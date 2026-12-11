@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Rivers · RiverCam.io{% endblock %}
+
+{% block content %}
+  <section class="rivers-intro content-wrap">
+    <h1>Rivers</h1>
+    <div class="eyebrow">Images fetched {{ imageUpdateTime }}</div>
+  </section>
+
+  <div class="region-list content-wrap">
+    {% for region in regions %}
+      <section class="region">
+        <h2>
+          <button type="button" class="region-toggle" aria-expanded="false" aria-controls="region-{{ region.key }}">
+            <span class="region-chevron"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+            <span class="region-name">{{ region.name }}</span>
+            <span class="region-camera-count">{{ region.rivers|length }} cams</span>
+          </button>
+        </h2>
+        <ul class="river-list" id="region-{{ region.key }}" hidden>
+          {% for river in region.rivers %}
+            <li>
+              <a class="river-row" href="{{ river.url }}">
+                <span class="river-thumbnail">
+                  <img src="{{ river.thumbnailUrl }}" alt="" loading="lazy" onerror="this.hidden = true">
+                </span>
+                <span class="river-text">
+                  <span class="river-name">{{ river.name }}</span>
+                  <span class="river-meta">{{ region.code }}{% if river.lastCapture %} · Latest {{ river.lastCapture }}{% endif %}</span>
+                </span>
+                <span class="river-chevron"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/js/rivers.js?ver={{ assetVersion }}"></script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layout.twig' %}
+
+{% block title %}About · RiverCam.io{% endblock %}
+{% block description %}RiverCam.io adds public, remote, visual gauges to rivers without a reliable USGS gauge. Free, run by boaters in the Catskills.{% endblock %}
+
+{% block content %}
+  <section class="about-intro content-wrap">
+    <div class="eyebrow">About</div>
+    <h1>Cell service?<br>You can have a gauge!</h1>
+    <p>Add a public, remote, visual gauge on a river that doesn't have a reliable USGS or correlation gauge.</p>
+  </section>
+
+  <section class="about-cards" aria-label="How it works">
+    <div class="content-wrap">
+      <article class="about-card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        <h2>Add a camera</h2>
+        <p>Know a run that could use a visual gauge? We'll help you get your cellular trail camera online and listed on RiverCam.</p>
+      </article>
+      <article class="about-card">
+        <span class="price-icon" aria-hidden="true">$<span>$$</span></span>
+        <h2>Cheap to operate</h2>
+        <p>Rivercam uses affordable off-the-shelf trail cameras. Free cellular data for up to 100 photos per month (3 per day).</p>
+      </article>
+      <article class="about-card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="6" r="2"/></svg>
+        <h2>Free, for paddlers by paddlers</h2>
+        <p>RiverCam is a service for boaters started by a handful of kayakers in the Catskill Region of New York.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact content-wrap">
+    <div class="contact-box">
+      <div class="contact-text">
+        <h2>Get in touch</h2>
+        <p>To add a camera, find out which trail camera models work, or get support, drop us a line.</p>
+      </div>
+      <a class="button-primary" href="mailto:support@rivercam.io">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        SUPPORT@RIVERCAM.IO
+      </a>
+    </div>
+  </section>
+{% endblock %}

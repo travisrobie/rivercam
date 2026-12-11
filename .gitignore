@@ -1,0 +1,11 @@
+**/.DS_Store
+/node_modules
+.env
+users.json
+users_test.json
+/public/images/gauges
+debug.log
+/fixtures
+/staging
+/data
+/gauges.json

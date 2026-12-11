@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}RiverCam.io{% endblock %}</title>
+    <meta name="description" content="{% block description %}Live visual river gauges for whitewater paddlers in New Hampshire, New York and Ontario.{% endblock %}">
+
+    <link rel="shortcut icon" href="/images/favicon_32.png">
+    <link rel="icon" type="image/png" href="/images/favicon_192.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon_180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css?ver={{ assetVersion }}">
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="content-wrap">
+        <a class="site-logo" href="/" aria-label="RiverCam.io home">
+          <img src="/images/rivercam-logo.gif" alt="RiverCam.io" width="168" height="28">
+        </a>
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="/"{% if activeNav == 'rivers' %} aria-current="page"{% endif %}>Rivers</a>
+          <a href="/about"{% if activeNav == 'about' %} aria-current="page"{% endif %}>About</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="/js/site.js?ver={{ assetVersion }}"></script>
+    {% block scripts %}{% endblock %}
+
+    {% if liveReload %}
+      <script>
+        // Development only: reload after the server restarts
+        (function () {
+          let hasLostServerConnection = false;
+          const devReloadEvents = new EventSource('/dev-reload');
+          devReloadEvents.addEventListener('error', function () { hasLostServerConnection = true; });
+          devReloadEvents.addEventListener('open', function () {
+            if (hasLostServerConnection) { window.location.reload(); }
+          });
+        })();
+      </script>
+    {% endif %}
+  </body>
+</html>

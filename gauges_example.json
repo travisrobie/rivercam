@@ -1,0 +1,45 @@
+{
+  "ny": {
+    "name": "New York",
+    "reaches": {
+      "ny_reach_1": {
+        "name": "New York Reach 1",
+        "addinfo": "Blurb about anything",
+        "private": false,
+        "interval": "N/A"
+      },
+      "private_reach": {
+        "name": "NY Private Reach",
+        "addinfo": "",
+        "private": true,
+        "interval": "N/A"
+      }
+    }
+  },
+  "wy": {
+    "name": "Wyoming",
+    "reaches": {
+      "wy_reach_1": {
+        "name": "Wyoming Reach 1",
+        "addinfo": "Blurb about anything",
+        "private": false,
+        "interval": "N/A",
+        "levels": [
+          {
+            "title": "7.5 - Bottom of LOW RUNNABLE",
+            "caption": "Optional note shown under the photo",
+            "image": "wy_reach_1_low.jpg"
+          },
+          {
+            "title": "8.5 - Bottom of GOOD RUNNABLE",
+            "image": "wy_reach_1_medium.jpg"
+          },
+          {
+            "title": "10.5 - Bottom of HIGH RUNNABLE",
+            "image": "wy_reach_1_high.jpg"
+          }
+        ]
+      }
+    }
+  }
+}

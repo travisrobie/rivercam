@@ -1,0 +1,907 @@
+/* RiverCam.io — shared styles
+   Dark slate-blue theme. All colors live in :root so the palette can be tuned in one place. */
+
+:root {
+  --color-background: #0C1420;
+  --color-header-background: #060A11;
+  --color-panel: #111C2B;
+  --color-placeholder: #172536;
+  --color-border: #213045;
+  --color-border-strong: #2A3C55;
+  --color-text: #E8EEF5;
+  --color-text-secondary: #B5C2D3;
+  --color-text-muted: #8EA0B8;
+  --color-text-faint: #6D8099;
+  --color-river-meta: #7F92AA;
+  --color-sky: #5AB2E0;
+  --color-steel: #95B8DA;
+  --color-pink: #FB37AD;
+  --color-pink-hover: #FF6BC4;
+  --color-white: #FFFFFF;
+
+  --page-gutter: 24px;
+
+  /* Desktop grows until each photo column shows captures at native size (720px + 2px border each side) */
+  --photo-native-width: 720px;
+  --photo-border-width: 1px;
+  --photo-column-max-width: calc(var(--photo-native-width) + 2 * var(--photo-border-width));
+  --content-max-width: calc(2 * var(--photo-column-max-width) + 3 * var(--page-gutter));
+  --corner-radius: 14px;
+  --image-corner-radius: 0;   /* camera, reference and thumbnail images are square */
+  --header-height: 61px;   /* updated by site.js to the measured header height */
+  --sticky-gap: 16px;      /* space between header and pinned camera */
+
+  /* Region toggle geometry; river rows indent by the same amount so thumbnails align with the state name */
+  --region-toggle-inset: 4px;
+  --region-chevron-size: 18px;
+  --region-toggle-gap: 12px;
+  --region-name-indent: calc(var(--region-toggle-inset) + var(--region-chevron-size) + var(--region-toggle-gap));
+
+  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --title-size: clamp(30px, 3.6vw, 52px);
+  --photo-aspect-ratio: 720 / 406;   /* camera capture size */
+
+  /* Corner-to-corner slash drawn through an empty image box */
+  --missing-image-slash: linear-gradient(to top right,
+    transparent calc(50% - 1px),
+    var(--color-border-strong) calc(50% - 1px),
+    var(--color-border-strong) calc(50% + 1px),
+    transparent calc(50% + 1px));
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:hover { color: var(--color-pink); }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 3px;
+}
+
+.content-wrap {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-header-background);
+  border-bottom: 1px solid var(--color-border);
+
+  .content-wrap {
+    padding-block: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+
+  img {
+    height: 28px;
+    width: auto;
+    position: relative;
+    top: 3px;
+  }
+}
+
+.primary-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 500;
+
+  a {
+    padding: 12px 14px;
+
+    &[aria-current="page"] { color: var(--color-pink); }
+  }
+}
+
+/* ---------- Shared photo frame (camera + references) ---------- */
+.photo {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: var(--photo-aspect-ratio);
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--image-corner-radius);
+  border: var(--photo-border-width) solid var(--color-border-strong);
+  background: var(--color-placeholder);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Missing image: corner-to-corner slash through the empty box */
+  &:has(img[hidden]) { background: var(--missing-image-slash), var(--color-placeholder); }
+}
+
+/* Sits behind the image; visible only when the image fails and is hidden */
+.photo-fallback {
+  position: absolute;
+  z-index: -1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-placeholder);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-text-faint);
+}
+
+/* ---------- River page: hero ---------- */
+.hero {
+  padding-block: 24px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+}
+
+.hero-text {
+  flex: 2 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breadcrumb a {
+  color: var(--color-steel);
+
+  &:hover { color: var(--color-pink); }
+}
+
+.river-title {
+  margin: 0;
+  font-size: var(--title-size);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 92%;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.river-notes {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+
+  a {
+    color: var(--color-pink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.stats {
+  flex: 1 1 300px;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;   /* the gap shows the background as a divider between the two stats */
+  background: var(--color-border);
+}
+
+.stat {
+  background: var(--color-panel);
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+}
+
+/* ---------- River page: camera + references ---------- */
+.compare {
+  background: var(--color-panel);
+  border-block: 1px solid var(--color-border);
+
+  > .content-wrap { padding-block: 28px 24px; }
+}
+
+.offline-notice {
+  margin: 0;
+  padding: 32px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--corner-radius);
+  background: var(--color-background);
+  color: var(--color-pink);
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.column-labels {
+  display: flex;
+  gap: var(--page-gutter);
+  margin-bottom: 14px;
+
+  > span {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  &.is-camera-only {
+    max-width: var(--photo-column-max-width);
+    margin-inline: auto;
+  }
+}
+
+.references-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.camera-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.camera-timestamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+
+  .timestamp-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-pink);
+  }
+
+  &.is-past {
+    color: var(--color-text-muted);   /* same as the "Camera" label */
+
+    .timestamp-dot { background: var(--color-text-faint); }
+  }
+}
+
+.compare-row {
+  display: flex;
+  gap: var(--page-gutter);
+  align-items: flex-start;
+
+  /* Rivers with no levels guide: one wider, centered camera that isn't pinned */
+  &.is-camera-only {
+    max-width: var(--photo-column-max-width);
+    margin-inline: auto;
+
+    .camera-column { position: static; }
+  }
+}
+
+.camera-column {
+  flex: 1 1 0;
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--header-height) + var(--sticky-gap));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;   /* separated so the photo's metadata strip doesn't run into the controls */
+}
+
+.references-column {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.time-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-arrow {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-steps {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.time-step {
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+
+  
+  
+  letter-spacing:1.5px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+
+  &[data-capture-badge="Latest"]{
+    text-transform:uppercase;
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--color-background);
+    background: var(--color-pink);
+    border-color: var(--color-pink);
+  }
+
+  /* Earlier captures (Previous / Oldest) select in gray; only Latest is pink */
+  &[aria-pressed="true"]:not([data-capture-index="0"]) {
+    background: var(--color-text-muted);
+    border-color: var(--color-text-muted);
+  }
+}
+
+.references {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.reference {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reference-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.reference-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reference-dot {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.reference-number {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.reference-name {
+  flex: 1 1 auto;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.reference-note {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+/* Room after the last reference so it can scroll level with the pinned camera.
+   Height is set exactly by river.js. */
+.end-space { height: 0; }
+
+/* ---------- Rivers page ---------- */
+.rivers-intro {
+  padding-block: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h1 {
+    margin: 0;
+    font-size: var(--title-size);
+    line-height: 1;
+    font-weight: 800;
+    font-stretch: 92%;
+    letter-spacing: -0.03em;
+  }
+}
+
+.region-list {
+  padding-bottom: 64px;
+
+  &::before {
+    content: '';
+    display: block;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.region {
+  border-bottom: 1px solid var(--color-border);
+
+  h2 { margin: 0; }
+}
+
+.region-toggle {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--region-toggle-inset);
+  display: flex;
+  align-items: center;
+  gap: var(--region-toggle-gap);
+  background: transparent;
+  border: 0;
+  color: var(--color-steel);
+  text-align: left;
+
+  &:hover .region-name { color: var(--color-white); }
+
+  &[aria-expanded="true"] .region-chevron { transform: rotate(90deg); }
+}
+
+.region-chevron {
+  display: flex;
+  transition: transform 0.15s;
+
+  svg {
+    width: var(--region-chevron-size);
+    height: var(--region-chevron-size);
+    stroke-width: 2.25;
+  }
+}
+
+.region-name {
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 96%;
+}
+
+.region-camera-count {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.river-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+
+  li { border-top: 1px solid var(--color-border); }
+}
+
+.river-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 12px 14px var(--region-name-indent);
+
+  &:hover {
+    background: var(--color-panel);
+
+    .river-name { color: var(--color-white); }
+    .river-chevron { color: var(--color-pink); }
+  }
+}
+
+.river-thumbnail {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  aspect-ratio: var(--photo-aspect-ratio);
+  overflow: hidden;
+  border-radius: var(--image-corner-radius);
+  background: var(--color-placeholder);
+  border: 1px solid var(--color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &:has(img[hidden]) { background: var(--missing-image-slash), var(--color-placeholder); }
+}
+
+.river-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.river-name {
+  color: var(--color-pink);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.river-meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-river-meta);
+}
+
+.river-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}
+
+/* ---------- About page ---------- */
+.about-intro {
+  padding-block: 33px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h1 {
+    margin: 0;
+    max-width: 820px;
+    font-size: var(--title-size);
+    line-height: 1.02;
+    font-weight: 800;
+    font-stretch: 92%;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    max-width: 640px;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+  }
+}
+
+.about-cards {
+  background: var(--color-panel);
+  border-block: 1px solid var(--color-border);
+
+  /* Three columns, straight to one on phones (no two-column step) */
+  .content-wrap {
+    padding-block: 40px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.about-card {
+  background: var(--color-background);
+  border-radius: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  svg { color: var(--color-sky); }
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+  }
+}
+
+/* "$$$" icon: first $ bright, the rest faint */
+.price-icon {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 28px;   /* same box height as the 28px SVG icons */
+  letter-spacing: 1px;
+  color: var(--color-sky);
+
+  span { color: color-mix(in srgb, var(--color-sky) 20%, transparent); }   /* sky at 0.2 opacity */
+}
+
+.contact { padding-block: 40px 64px; }
+
+.contact-box {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  padding: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.contact-text {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    font-stretch: 96%;
+  }
+
+  p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+  }
+}
+
+.contact-email {
+  color: var(--color-pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover { color: var(--color-pink-hover); }
+}
+
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 0;
+  background: var(--color-pink);
+  color: var(--color-background);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+
+  &:hover {
+    color: var(--color-background);
+    background: var(--color-pink-hover);
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 820px) {
+  :root { --page-gutter: 16px; }
+
+  /* Header stays sticky and is the only sticky thing; links sit in it (no menu button) */
+  .site-header .content-wrap {
+    padding: 0 6px 0 16px;
+    gap: 8px;
+  }
+
+  .site-logo img {
+    height: 22px;
+    top: 2px;
+  }
+
+  .primary-nav {
+    flex-wrap: nowrap;
+    gap: 0;
+
+    a { padding: 12px 10px; }
+  }
+
+  .hero {
+    padding-block: 16px 14px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reference-note {
+    font-size: 14px;
+  }
+
+  /* In the stacked column the desktop flex-basis would become a 520px height */
+  .hero-text { flex: none; }
+
+  .river-title { font-size: 30px; }
+
+  .stats {
+    flex: none;                    /* else the 300px basis becomes a height in the column */
+    grid-template-columns: 1fr;    /* stacked; the 1px gap shows the background as a horizontal divider */
+  }
+
+  /* Label left, value right, on one line */
+  .stat {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+
+    /* Extra room on the divider side of each line */
+    &:first-child { padding-bottom: 10px; }
+    &:last-child { padding-top: 10px; }
+    background: var(--color-background);   /* page color, so only the 1px gap shows as a line */
+
+    dd {
+      font-size: 13px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-text);
+    }
+  }
+
+  .compare > .content-wrap { padding: 0; }
+
+  .offline-notice { margin: 16px; }
+
+  /* Only the camera label + timestamp shows; the references get their own label below */
+  .column-labels {
+    margin: 0;
+    padding: 14px 16px 0;
+    font-size: 13px;
+
+    .references-label { display: none; }
+  }
+
+  .compare-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .camera-column {
+    position: static;
+    width: 100%;
+    flex: none;
+    background: var(--color-panel);
+    padding: 12px 16px;
+    gap: 10px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .time-arrow { display: none; }
+  .time-step { min-height: 40px; }
+
+  .references-column {
+    width: 100%;
+    flex: none;
+    padding: 16px 16px 32px;
+
+    &::before {
+      content: 'References · low to high';
+      display: block;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .references { gap: 16px; }
+  .reference-name { font-size: 16px; }
+  .end-space { display: none; }
+
+  .about-intro {
+    padding-block: 28px 24px;
+
+    p { font-size: 18px; }
+  }
+
+  .about-cards .content-wrap {
+    padding-block: 24px;
+    grid-template-columns: 1fr;
+  }
+
+  .contact { padding-block: 24px 40px; }
+  .contact-box { padding: 20px; }
+}

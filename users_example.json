@@ -1,0 +1,26 @@
+[
+  {
+    "identifier": "account_1",
+    "login": "you@example.com",
+    "pass": "your-password",
+    "token": "",
+    "offline": "OFFLINE MESSAGE - NO FETCH FROM THE CAMERA API", // omit this line if gauge is online
+    "cameras": [
+      {
+        "id": "CAMERA_ID_1",
+        "state_key": "ny",
+        "reach_key": "ny_reach_1"
+      },
+      {
+        "id": "CAMERA_ID_2",
+        "state_key": "wy",
+        "reach_key": "wy_reach_1"
+      },
+      {
+        "id": "CAMERA_ID_3",
+        "state_key": "ny",
+        "reach_key": "private_reach"
+      }
+    ]
+  }
+]

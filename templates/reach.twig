@@ -1,0 +1,95 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ name }} · RiverCam.io{% endblock %}
+{% block description %}Live visual gauge for {{ name }}, {{ stateName }}.{% endblock %}
+
+{% block content %}
+  <section class="hero content-wrap">
+    <div class="hero-text">
+      <nav class="eyebrow breadcrumb" aria-label="Breadcrumb"><a href="/">Rivers</a> <span aria-hidden="true">·</span> <span>{{ stateName }}</span></nav>
+      <h1 class="river-title">{{ name }}</h1>
+      {% if addinfo %}<p class="river-notes">{{ addinfo|raw }}</p>{% endif %}
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>Update cycle</dt><dd>{{ updateCycle }}</dd></div>
+      <div class="stat"><dt>Last capture</dt><dd>{{ lastCapture ?: 'Unknown' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="compare" aria-label="Camera and reference levels">
+    <div class="content-wrap">
+      {% if offline %}
+        <p class="offline-notice">{{ offline }}</p>
+      {% else %}
+        <div class="column-labels mono-label{% if not hasLevels %} is-camera-only{% endif %}">
+          <span class="camera-label">
+            <span>Camera</span>
+            <span class="camera-timestamp" id="camera-timestamp" aria-live="polite">
+              <span class="timestamp-dot" aria-hidden="true"></span>
+              <span id="camera-timestamp-text">Latest{% if lastCapture %} · {{ lastCapture }}{% endif %}</span>
+            </span>
+          </span>
+          {% if hasLevels %}
+            <span class="references-label"><span>References · low to high</span><span>{{ levels|length }} levels</span></span>
+          {% endif %}
+        </div>
+
+        <div class="compare-row{% if not hasLevels %} is-camera-only{% endif %}">
+          <div class="camera-column" id="camera-column">
+            <figure class="photo">
+              <img id="camera-image" src="{{ captures[0].src }}" alt="Camera capture: Latest" onerror="this.hidden = true">
+              <span class="photo-fallback">No capture available</span>
+            </figure>
+
+            <div class="time-controls">
+              <button class="time-arrow" type="button" id="earlier-capture-button" aria-label="Earlier capture">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <div class="time-steps" role="group" aria-label="Capture time, oldest to newest">
+                {% for capture in captures|reverse %}
+                  <button type="button" class="time-step"
+                    data-capture-index="{{ capture.index }}"
+                    data-capture-src="{{ capture.src }}"
+                    data-capture-badge="{{ capture.badge }}"
+                    aria-pressed="{{ capture.index == 0 ? 'true' : 'false' }}">{{ capture.label }}</button>
+                {% endfor %}
+              </div>
+              <button class="time-arrow" type="button" id="later-capture-button" aria-label="Later capture">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          {% if hasLevels %}
+            <div class="references-column">
+              <ol class="references" id="references">
+                {% for level in levels %}
+                  <li class="reference">
+                    <div class="photo">
+                      <img src="/images/levels/{{ level.image }}" alt="Reference: {{ level.title }}" loading="lazy" onerror="this.hidden = true">
+                      <span class="photo-fallback">{{ level.image }}</span>
+                    </div>
+                    <div class="reference-caption">
+                      <div class="reference-title">
+                        <span class="reference-dot" aria-hidden="true" style="background: {{ level.color }}"></span>
+                        <span class="reference-number">{{ '%02d'|format(loop.index) }}</span>
+                        <span class="reference-name">{{ level.title }}</span>
+                      </div>
+                      {% if level.caption %}<p class="reference-note">{{ level.caption|raw }}</p>{% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ol>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if hasLevels %}<div class="end-space" id="end-space" aria-hidden="true"></div>{% endif %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {% if not offline %}<script src="/js/river.js?ver={{ assetVersion }}"></script>{% endif %}
+{% endblock %}

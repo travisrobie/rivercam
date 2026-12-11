@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch-path=app.js --watch-path=templates --watch-path=gauges.json --watch-path=public/css --watch-path=public/js app.js",
+    "record": "NODE_ENV=record node app.js",
+    "simulate": "NODE_ENV=simulate node app.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.0.3",
+    "express": "^4.17.2",
+    "node-cron": "^3.0.2",
+    "node-fetch": "^2.6.7",
+    "twing": "^5.1.0"
+  }
+}
